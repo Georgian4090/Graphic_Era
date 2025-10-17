@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Contest Settings</title>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center">
+    <div class="bg-gray-800 p-8 rounded-2xl shadow-xl w-full max-w-md">
+        <div class="text-center mb-6">
+            <h2 class="text-3xl font-bold text-blue-400 mb-2">Contest Settings</h2>
+            <p class="text-gray-300">Configure your coding contest</p>
+        </div>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-4 p-3 rounded-lg {% if category == 'success' %}bg-green-600{% elif category == 'error' %}bg-red-600{% else %}bg-blue-600{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="/contest_settings" method="POST" class="space-y-4">
+            <div>
+                <label for="contest_name" class="block text-sm font-medium text-gray-300 mb-2">Contest Name *</label>
+                <input type="text" id="contest_name" name="contest_name" value="{{ settings.contest_name }}" required 
+                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-blue-500 text-white">
+            </div>
+
+            <div>
+                <label for="contest_status" class="block text-sm font-medium text-gray-300 mb-2">Contest Status *</label>
+                <select id="contest_status" name="contest_status" required 
+                        class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-blue-500 text-white">
+                    <option value="registration" {% if settings.contest_status == 'registration' %}selected{% endif %}>Registration Open</option>
+                    <option value="active" {% if settings.contest_status == 'active' %}selected{% endif %}>Contest Active</option>
+                    <option value="ended" {% if settings.contest_status == 'ended' %}selected{% endif %}>Contest Ended</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="max_participants" class="block text-sm font-medium text-gray-300 mb-2">Max Participants *</label>
+                <input type="number" id="max_participants" name="max_participants" min="1" max="1000" value="{{ settings.max_participants }}" required 
+                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-blue-500 text-white">
+            </div>
+
+            <div class="flex space-x-4">
+                <button type="submit" 
+                        class="flex-1 bg-green-600 hover:bg-green-700 py-3 rounded-lg font-semibold transition duration-200">
+                    Save Settings
+                </button>
+                <a href="/organizer_dashboard" 
+                   class="flex-1 bg-gray-600 hover:bg-gray-700 py-3 rounded-lg font-semibold text-center transition duration-200">
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+        <div class="text-center mt-6">
+            <a href="/organizer_dashboard" class="text-gray-400 hover:text-white text-sm">← Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

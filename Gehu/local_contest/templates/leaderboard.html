@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Leaderboard - Local Coding Contest</title>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-blue-400 mb-2">🏆 Leaderboard</h1>
+            <p class="text-gray-300">Current rankings of all participants</p>
+        </div>
+
+        <div class="bg-gray-800 rounded-2xl shadow-xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-700">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Rank</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Name</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">College</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Score</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Submissions</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-700">
+                        {% for participant in participants %}
+                        <tr class="hover:bg-gray-700 transition duration-200">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if loop.index == 1 %}
+                                    <span class="text-2xl">🥇</span>
+                                {% elif loop.index == 2 %}
+                                    <span class="text-2xl">🥈</span>
+                                {% elif loop.index == 3 %}
+                                    <span class="text-2xl">🥉</span>
+                                {% else %}
+                                    <span class="text-lg font-semibold text-gray-400">#{{ loop.index }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <div class="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center">
+                                            <span class="text-sm font-medium text-white">
+                                                {{ participant.name[0].upper() }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-white">{{ participant.name }}</div>
+                                        <div class="text-sm text-gray-400">{{ participant.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                                {{ participant.college or 'Not specified' }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="text-lg font-bold text-green-400">{{ participant.total_score }}</span>
+                                <span class="text-sm text-gray-400">points</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                                {{ participant.submissions_count }} submissions
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                                {{ participant.registered_at[:10] }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if not participants %}
+        <div class="text-center py-12">
+            <div class="text-6xl mb-4">📊</div>
+            <h3 class="text-xl font-semibold text-gray-400 mb-2">No participants yet</h3>
+            <p class="text-gray-500">Be the first to register and appear on the leaderboard!</p>
+        </div>
+        {% endif %}
+
+        <div class="text-center mt-8">
+            <a href="/" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg shadow-md transition duration-200">
+                ← Back to Home
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Auto-refresh leaderboard every 30 seconds
+        function refreshLeaderboard() {
+            fetch('/api/leaderboard')
+                .then(response => response.json())
+                .then(data => {
+                    // Update the leaderboard table
+                    const tbody = document.querySelector('tbody');
+                    tbody.innerHTML = '';
+                    
+                    data.forEach((participant, index) => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-700 transition duration-200';
+                        
+                        let rankIcon = '';
+                        if (index === 0) rankIcon = '<span class="text-2xl">🥇</span>';
+                        else if (index === 1) rankIcon = '<span class="text-2xl">🥈</span>';
+                        else if (index === 2) rankIcon = '<span class="text-2xl">🥉</span>';
+                        else rankIcon = `<span class="text-lg font-semibold text-gray-400">#${index + 1}</span>`;
+                        
+                        row.innerHTML = `
+                            <td class="px-6 py-4 whitespace-nowrap">${rankIcon}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <div class="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center">
+                                            <span class="text-sm font-medium text-white">
+                                                ${participant.name[0].toUpperCase()}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-white">${participant.name}</div>
+                                        <div class="text-sm text-gray-400">${participant.email}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                                ${participant.college || 'Not specified'}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="text-lg font-bold text-green-400">${participant.total_score}</span>
+                                <span class="text-sm text-gray-400">points</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                                ${participant.submissions_count} submissions
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                                ${participant.registered_at.substring(0, 10)}
+                            </td>
+                        `;
+                        
+                        tbody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error refreshing leaderboard:', error);
+                });
+        }
+        
+        // Refresh every 30 seconds
+        setInterval(refreshLeaderboard, 30000);
+        
+        // Add a subtle indicator for live updates
+        const indicator = document.createElement('div');
+        indicator.className = 'fixed top-4 right-4 bg-green-600 text-white px-3 py-1 rounded-full text-sm';
+        indicator.innerHTML = '🟢 Live';
+        document.body.appendChild(indicator);
+        
+        // Hide indicator after 3 seconds
+        setTimeout(() => {
+            indicator.style.opacity = '0.5';
+        }, 3000);
+    </script>
+</body>
+</html>

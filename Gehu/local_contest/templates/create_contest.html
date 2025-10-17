@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Create New Contest</title>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center">
+    <div class="bg-gray-800 p-8 rounded-2xl shadow-xl w-full max-w-md">
+        <div class="text-center mb-6">
+            <h2 class="text-3xl font-bold text-green-400 mb-2">Create New Contest</h2>
+            <p class="text-gray-300">Set up a new coding competition</p>
+        </div>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-4 p-3 rounded-lg {% if category == 'success' %}bg-green-600{% elif category == 'error' %}bg-red-600{% else %}bg-blue-600{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="/create_contest" method="POST" class="space-y-6">
+            <div>
+                <label for="name" class="block text-sm font-medium text-gray-300 mb-2">Contest Name *</label>
+                <input type="text" id="name" name="name" required 
+                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-green-500 text-white"
+                       placeholder="e.g., Spring Coding Challenge 2024">
+            </div>
+
+            <div>
+                <label for="description" class="block text-sm font-medium text-gray-300 mb-2">Description</label>
+                <textarea id="description" name="description" rows="4" 
+                          class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-green-500 text-white"
+                          placeholder="Describe the contest, rules, and any special instructions..."></textarea>
+            </div>
+
+            <div>
+                <label for="max_participants" class="block text-sm font-medium text-gray-300 mb-2">Max Participants</label>
+                <input type="number" id="max_participants" name="max_participants" min="1" max="1000" value="100" 
+                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-green-500 text-white">
+            </div>
+
+            <div class="flex space-x-4">
+                <button type="submit" 
+                        class="flex-1 bg-green-600 hover:bg-green-700 py-3 rounded-lg font-semibold transition duration-200">
+                    Create Contest
+                </button>
+                <a href="/contests" 
+                   class="flex-1 bg-gray-600 hover:bg-gray-700 py-3 rounded-lg font-semibold text-center transition duration-200">
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+        <div class="text-center mt-6">
+            <a href="/contests" class="text-gray-400 hover:text-white text-sm">← Back to Contests</a>
+        </div>
+    </div>
+</body>
+</html>

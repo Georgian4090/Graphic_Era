@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Register - Local Coding Contest</title>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center">
+    <div class="bg-gray-800 p-8 rounded-2xl shadow-xl w-full max-w-md">
+        <div class="text-center mb-6">
+            <h2 class="text-3xl font-bold text-blue-400 mb-2">Join the Contest</h2>
+            <p class="text-gray-300">Register to participate in the coding competition</p>
+        </div>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-4 p-3 rounded-lg {% if category == 'success' %}bg-green-600{% elif category == 'error' %}bg-red-600{% else %}bg-blue-600{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="/register" method="POST" class="space-y-4">
+            <div>
+                <label for="name" class="block text-sm font-medium text-gray-300 mb-1">Full Name *</label>
+                <input type="text" id="name" name="name" required 
+                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-blue-500 text-white">
+            </div>
+
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-300 mb-1">Email Address *</label>
+                <input type="email" id="email" name="email" required 
+                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-blue-500 text-white">
+            </div>
+
+            <div>
+                <label for="student_id" class="block text-sm font-medium text-gray-300 mb-1">Student ID</label>
+                <input type="text" id="student_id" name="student_id" 
+                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-blue-500 text-white">
+            </div>
+
+            <div>
+                <label for="college" class="block text-sm font-medium text-gray-300 mb-1">College/Institution</label>
+                <input type="text" id="college" name="college" 
+                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-blue-500 text-white">
+            </div>
+
+            <div>
+                <label for="phone" class="block text-sm font-medium text-gray-300 mb-1">Phone Number</label>
+                <input type="tel" id="phone" name="phone" 
+                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-blue-500 text-white">
+            </div>
+
+            <button type="submit" 
+                    class="w-full bg-blue-600 hover:bg-blue-700 py-3 rounded-lg font-semibold transition duration-200">
+                Register for Contest
+            </button>
+        </form>
+
+        <div class="text-center mt-6 space-y-2">
+            <p class="text-gray-400 text-sm">Already have an account?</p>
+            <a href="/login" class="text-blue-400 hover:text-blue-300 text-sm font-medium">
+                Login to Contest
+            </a>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/participant" class="text-gray-400 hover:text-white text-sm">← Back to Participant Panel</a>
+        </div>
+    </div>
+</body>
+</html>
